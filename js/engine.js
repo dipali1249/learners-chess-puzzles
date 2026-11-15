@@ -826,13 +826,19 @@
   }
 
   // ---- resign penalty ----
-  // Conceding costs a flat deduction from the total, by level:
-  // 10 / 20 / 30 / 40 / 35 / 25. A resignation is scored on its own — the
-  // game's accumulated points are not counted.
+  // Conceding costs the level's penalty AND the game's own score, both counted
+  // against the player. Penalties by level: 10 / 20 / 30 / 40 / 35 / 25.
   var RESIGN_PENALTY = [10, 20, 30, 40, 35, 25];
 
   function resignPenalty(level) {
     return RESIGN_PENALTY[clampLevel(level) - 1];
+  }
+
+  // The whole score of a resignation: the penalty plus the game's own points, always
+  // negative — the accumulated figure counts against you whichever way it ran.
+  function resignScore(accumulated, level) {
+    var acc = Math.abs(+accumulated) || 0;
+    return -(RESIGN_PENALTY[clampLevel(level) - 1] + acc);
   }
 
   // ---- time bonuses ----
@@ -946,6 +952,7 @@
     finalScore: finalScore,
     fastWinBonus: fastWinBonus,
     resignPenalty: resignPenalty,
+    resignScore: resignScore,
     timeBonus: timeBonus,
     computerGetsBonus: computerGetsBonus,
     levelPlayable: levelPlayable,
