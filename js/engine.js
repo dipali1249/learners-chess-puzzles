@@ -913,7 +913,9 @@
   // total reaches the ceiling the level is closed and the player must move up a level.
   // Level 6 is the exception: it *opens* at 50000, once levels 1-4 have closed.
   var LEVEL_CEILING = [0, 5000, 10000, 30000, 50000, Infinity, Infinity];
-  var LEVEL_OPENS = [0, 0, 0, 0, 0, 0, 50000];
+  // A level opens at its floor. Level 1 has none, so a negative total keeps you there
+  // instead of falling through to the highest level.
+  var LEVEL_OPENS = [-Infinity, -Infinity, 0, 0, 0, 0, 50000];
 
   // is `level` open to a player with `totalPoints`?
   function levelPlayable(level, totalPoints) {
