@@ -806,11 +806,26 @@
   //   win  -> |accumulate| x stake  (a win always pays positively, even on a negative total)
   //   loss -> accumulate / stake
   //   draw -> accumulate x 1
+  // ---- losing costs more than winning pays ----
+  // At levels 3-5 a loss is charged at LOSS_FACTOR times the stake-multiplied score, so
+  // it always costs more than the same game would have paid for a win. Levels 1, 2 and
+  // 6 keep the plain division.
+  var LOSS_FACTOR = [null, null, 1.5, 1.5, 1.5, null];
+
+  function lossFactor(level) {
+    return LOSS_FACTOR[clampLevel(level) - 1];
+  }
+
   function finalScore(accumulated, outcome, level) {
+    var acc = +accumulated || 0;
     var m = levelMultiplier(level);
-    if (outcome > 0) return Math.abs(accumulated) * m;
-    if (outcome < 0) return accumulated / m;
-    return accumulated;
+    if (outcome > 0) return Math.abs(acc) * m;
+    if (outcome < 0) {
+      var f = lossFactor(level);
+      if (f) return -Math.abs(acc) * m * f;      // levels 3-5: worse than the win would pay
+      return acc / m;
+    }
+    return acc;
   }
 
   // ---- fast-win bonus ----
@@ -950,6 +965,7 @@
   var Scoring = {
     levelMultiplier: levelMultiplier,
     finalScore: finalScore,
+    lossFactor: lossFactor,
     fastWinBonus: fastWinBonus,
     resignPenalty: resignPenalty,
     resignScore: resignScore,
@@ -966,6 +982,7 @@
     FAST_WIN_MOVES: FAST_WIN_MOVES,
     FAST_WIN_BONUS: FAST_WIN_BONUS,
     RESIGN_PENALTY: RESIGN_PENALTY,
+    LOSS_FACTOR: LOSS_FACTOR,
     levelName: levelName,
     TIME_BONUS: TIME_BONUS,
     LEVEL_CEILING: LEVEL_CEILING,
